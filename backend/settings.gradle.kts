@@ -11,4 +11,10 @@ dependencyResolutionManagement {
 
 rootProject.name = "price-snipe"
 
+include(
+    ":services:crawler:domain",
+    ":services:crawler:application",
+    ":services:crawler:infrastructure",
+)
+
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
