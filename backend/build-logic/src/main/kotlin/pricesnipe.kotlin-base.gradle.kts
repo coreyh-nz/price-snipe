@@ -29,6 +29,7 @@ dependencies {
 pluginManager.withPlugin("java-test-fixtures") {
     dependencies {
         "testFixturesImplementation"(platform(libs.kotlin.bom))
+        "testFixturesImplementation"(libs.kotest.assertions.core)
     }
 }
 
