@@ -1,8 +1,7 @@
 [versions]
 java = "25"
 kotlin = "2.4.21"
-ktlint-gradle = "14.2.0"
-ktlint = "1.8.0"
+ktfmt-gradle = "0.29.0"
 kotest = "6.2.7"
 mockk = "1.14.12"
 spring-boot = "4.2.0"
@@ -32,8 +31,8 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 # Gradle plugins used by build-logic
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 kotlin-allopen-plugin = { module = "org.jetbrains.kotlin:kotlin-allopen", version.ref = "kotlin" }
-ktlint-gradle-plugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "ktlint-gradle" }
+ktfmt-gradle-plugin = { module = "com.ncorti.ktfmt.gradle:plugin", version.ref = "ktfmt-gradle" }
 spring-boot-gradle-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot" }
 
 [plugins]
-ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-gradle" }
+ktfmt = { id = "com.ncorti.ktfmt.gradle", version.ref = "ktfmt-gradle" }

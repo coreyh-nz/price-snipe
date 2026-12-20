@@ -1,23 +1,20 @@
 plugins {
     id("org.jetbrains.kotlin.jvm")
-    id("org.jlleitschuh.gradle.ktlint")
+    id("com.ncorti.ktfmt.gradle")
 }
 
 group = "nz.pricesnipe"
 
 kotlin {
-    jvmToolchain(
-        libs.versions.java
-            .get()
-            .toInt(),
-    )
+    jvmToolchain(libs.versions.java.get().toInt())
     compilerOptions {
         freeCompilerArgs.add("-Xjsr305=strict")
     }
 }
 
-ktlint {
-    version.set(libs.versions.ktlint.asProvider())
+ktfmt {
+    kotlinLangStyle()
+    maxWidth.set(100)
 }
 
 dependencies {

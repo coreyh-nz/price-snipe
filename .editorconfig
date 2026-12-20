@@ -1,0 +1,20 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
+[*.md]
+trim_trailing_whitespace = false
+
+# Kotlin formatting is enforced by ktfmt (kotlinlang style, configured in the pricesnipe.kotlin-base
+# convention plugin), which ignores this file. These settings just keep the IDE in line with it.
+[*.{kt,kts}]
+indent_style = space
+indent_size = 4
+max_line_length = 100
