@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: crawler
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/crawler
+    username: crawler
+    password: crawler
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+
+logging:
+  level:
+    nz.pricesnipe: debug

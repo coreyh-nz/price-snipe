@@ -1,0 +1,135 @@
+name: Service
+
+on:
+  workflow_call:
+    inputs:
+      service:
+        description: Directory name under backend/services, e.g. crawler
+        required: true
+        type: string
+
+defaults:
+  run:
+    working-directory: backend
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-gradle
+      - run: ./gradlew -p services/${{ inputs.service }} ktfmtCheck
+
+  test:
+    name: ${{ matrix.name }}
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: domain test
+            module: domain
+            suite: test
+            verify: true
+          - name: application test
+            module: application
+            suite: test
+            verify: true
+          - name: infrastructure test
+            module: infrastructure
+            suite: test
+            verify: false
+          - name: infrastructure integration test
+            module: infrastructure
+            suite: testIntegration
+            verify: false
+    env:
+      PROJECT: ":services:${{ inputs.service }}:${{ matrix.module }}"
+      MODULE_DIR: services/${{ inputs.service }}/${{ matrix.module }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-gradle
+
+      - name: Run ${{ matrix.suite }}
+        run: ./gradlew "$PROJECT:${{ matrix.suite }}"
+
+      - name: Verify coverage
+        if: matrix.verify
+        run: ./gradlew "$PROJECT:koverVerify"
+
+      - name: Report test results
+        if: ${{ !cancelled() }}
+        uses: mikepenz/action-junit-report@v5
+        with:
+          report_paths: backend/${{ env.MODULE_DIR }}/build/test-results/${{ matrix.suite }}/*.xml
+          annotate_only: true
+          detailed_summary: true
+          require_tests: false
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-report-${{ inputs.service }}-${{ matrix.module }}-${{ matrix.suite }}
+          path: backend/${{ env.MODULE_DIR }}/build/reports/tests/${{ matrix.suite }}
+          retention-days: 7
+
+      - name: Pack coverage data
+        run: tar -cf "$RUNNER_TEMP/kover.tar" "$MODULE_DIR/build/kover/bin-reports/${{ matrix.suite }}.ic"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: kover-${{ inputs.service }}-${{ matrix.module }}-${{ matrix.suite }}
+          path: ${{ runner.temp }}/kover.tar
+          retention-days: 1
+
+  coverage:
+    name: coverage
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write # PR comment
+    env:
+      SERVICE: ":services:${{ inputs.service }}"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-gradle
+
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: kover-${{ inputs.service }}-*
+          path: ${{ runner.temp }}/kover
+
+      - name: Restore coverage data
+        run: for t in "$RUNNER_TEMP"/kover/*/kover.tar; do tar -xf "$t"; done
+
+      - name: Build coverage reports
+        run: >-
+          ./gradlew
+          "$SERVICE:domain:koverXmlReport" "$SERVICE:domain:koverHtmlReport"
+          "$SERVICE:application:koverXmlReport" "$SERVICE:application:koverHtmlReport"
+          "$SERVICE:infrastructure:koverXmlReport" "$SERVICE:infrastructure:koverHtmlReport"
+          -x test -x testIntegration
+
+      - name: Upload HTML coverage report
+        uses: actions/upload-artifact@v5
+        with:
+          name: coverage-${{ inputs.service }}
+          path: backend/services/${{ inputs.service }}/*/build/reports/kover/html
+          retention-days: 14
+
+      - name: Publish coverage
+        uses: madrapps/jacoco-report@v1.7.2
+        with:
+          title: Coverage – ${{ inputs.service }}
+          paths: ${{ github.workspace }}/backend/services/${{ inputs.service }}/*/build/reports/kover/report.xml
+          token: ${{ secrets.GITHUB_TOKEN }}
+          update-comment: true
+          # fork and Dependabot PRs get a read-only token, so they can't be commented on
+          comment-type: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && 'both' || 'summary' }}

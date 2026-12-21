@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+# a new push to the same branch/PR cancels the run in progress
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-logic-lint:
+    name: build-logic lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-gradle
+      - run: ./gradlew -p build-logic ktfmtCheck
+        working-directory: backend
+
+  crawler:
+    name: crawler
+    permissions:
+      contents: read
+      pull-requests: write # coverage PR comment
+    uses: ./.github/workflows/service.yml
+    with:
+      service: crawler
+
+  ci-result:
+    name: ci result
+    if: always()
+    needs: [ build-logic-lint, crawler ]
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "One or more jobs failed or were cancelled"
+          exit 1
+      - run: echo "All jobs passed"
