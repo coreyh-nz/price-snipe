@@ -1,5 +1,6 @@
 plugins {
     id("pricesnipe.kotlin-base")
+    id("pricesnipe.coverage-report")
     id("org.jetbrains.kotlin.plugin.spring")
     id("org.springframework.boot")
     `java-test-fixtures`

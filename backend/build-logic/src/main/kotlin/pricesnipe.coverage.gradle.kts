@@ -1,6 +1,6 @@
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 
-plugins { id("org.jetbrains.kotlinx.kover") }
+plugins { id("pricesnipe.coverage-report") }
 
 kover {
     reports {
