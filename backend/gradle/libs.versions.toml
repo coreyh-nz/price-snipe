@@ -3,6 +3,8 @@ java = "25"
 kotlin = "2.4.21"
 ktfmt-gradle = "0.29.0"
 kover = "0.9.11"
+kotlin-logging = "8.0.7"
+logback = "1.6.10"
 kotest = "6.2.7"
 mockk = "1.14.12"
 spring-boot = "4.2.0"
@@ -27,6 +29,10 @@ spring-boot-testcontainers = { module = "org.springframework.boot:spring-boot-te
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
 jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
+
+# Logging
+kotlin-logging = { module = "io.github.oshai:kotlin-logging-jvm", version.ref = "kotlin-logging" }
+logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 
 # Testing
 kotest-runner-junit5 = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }
